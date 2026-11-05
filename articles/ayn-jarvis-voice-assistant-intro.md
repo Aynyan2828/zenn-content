@@ -244,7 +244,7 @@ POST /api/ask {text, source, audio, image?}
  → {status: "running", job}             … 長い作業（GET /api/job/{id} で追う）
 ```
 
-- 認証はヘッダのトークンで、サーバーはローカルと Tailscale の IP にだけ bind しています
+- 認証はヘッダのトークンです
 - Mac の声・iPhone・Discord は1つのロックで直列にし、同じ会話セッションを共有します。iPhone で頼んだ続きを Mac で話せます
 - iPhone アプリ（SwiftUI）は返事を VOICEVOX の声で再生し、アプリ内の AYN が口パクします
 
