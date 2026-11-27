@@ -3,7 +3,7 @@ title: "自宅の Mac と iPhone を自作アプリでつなぐ：共有メニ�
 emoji: "⚓"
 type: "tech"
 topics: ["claudecode", "security", "swift", "macos", "ios"]
-published: false
+published: true
 ---
 
 :::message
