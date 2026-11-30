@@ -13,7 +13,12 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   fi
   for f in $files; do
     [[ "$f" == *.md || "$f" == *.yaml ]] || continue
-    if git show "$local_sha:$f" 2>/dev/null | head -20 | grep -Eq '^published:[[:space:]]*true'; then
+    # 先頭 20 行だけを見る。head で途中で切ると、大きい記事（約 64KB 超）では git show が書き切れずに落ち、
+    # pipefail のせいで「公開の記事ではない」と数えて素通りしとった（2026-11-30・61KB の記事で y の問いが出んかった）。
+    # sed は最後まで読むので落ちん。読めんかった時は安全側（公開の記事として数える）。
+    if ! top="$(git show "$local_sha:$f" 2>/dev/null | sed -n '1,20p')"; then
+      hits+=("$f")
+    elif grep -Eq '^published:[[:space:]]*true' <<<"$top"; then
       hits+=("$f")
     fi
   done
