@@ -23,3 +23,8 @@
 
 - `articles/faceid-guardian-ai-approval.md`：5 章の `d_flow.png` と 6 章の `t6_findings.png` を、押して追える html-embed に差し替え。6 章本文の「（下の表の 1 行目）」→「（下の「登録」の 1 件）」。画像ファイルは残した
 - `npx zenn preview` で 2 つの埋め込みが iframe（embed.zenn.studio）で出るのを確かめた。公開の push はマスターが y
+
+## 2026-11-30 — 記事の雛形を html-embed 既定に合わせた
+
+- `templates/article_template.md`：「## 作ったもの」の前に html-embed の使い所（手順・分岐・前後比較・長い一覧／文だけでも読める形）を書いたコメントを 1 行足した
+- 同じ雛形の末尾の署名を、公開記事と同じ外向けの経歴「工場勤めをしながら副業で開発しとります。相棒は機関士 AI の「AYN」。」に直した（旧：元・二等機関士、今は焼却炉運転員〜 〜2026-11-30）
