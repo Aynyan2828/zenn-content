@@ -13,3 +13,8 @@
 ## 2026-09-27 — 初記事を公開（published: true）
 
 - `articles/ayn-jarvis-voice-assistant-intro.md`：マスターが全文レビュー済み。公開の push はマスターが端末で y
+
+## 2026-11-30 — zenn-cli を 0.5.17 に上げた（html-embed のプレビュー対応）
+
+- `zenn-cli` を ^0.5.4 → ^0.5.17（`package.json`・`package-lock.json`）。`html-embed` を本物のプレビューで確かめるため
+- 番人の記事の html-embed 版（下書き）を一時記事でプレビューし、radio・checkbox・details が iframe（embed.zenn.studio）の中で効くことを確かめた。一時記事は消した

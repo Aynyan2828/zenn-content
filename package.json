@@ -10,7 +10,7 @@
   "keywords": [],
   "type": "commonjs",
   "dependencies": {
-    "zenn-cli": "^0.5.4"
+    "zenn-cli": "^0.5.17"
   },
   "private": true
 }
