@@ -143,7 +143,108 @@ Face ID で分かるのは「登録した端末で、その時に生体認証が
 
 番人は Swift 1 本で、ログインできない専用ユーザーで動きます。iPhone の鍵は Secure Enclave の中にあります。フックは Claude Code の PreToolUse フックです。
 
-![番人の流れ：AI とフックが番人に依頼し、番人が見せる文と署名対象を作って覚える。郵便受け（サーバー）は依頼と署名を運ぶだけで、通すかどうかは決めない。iPhone は署名対象を組み直して全文を表示し、Face ID で署名する。番人が検証して自分で実行する](/images/faceid-guardian/cards/d_flow.png)
+下の図は、手順を押して追えます。「郵便受けが途中で 1 字書き換えたら？」に印を付けると、番人が断るところまで見られます。
+
+```html-embed
+<div class="bn">
+<input type="radio" name="bn-step" id="bn-s1" class="bn-vh" checked>
+<input type="radio" name="bn-step" id="bn-s2" class="bn-vh">
+<input type="radio" name="bn-step" id="bn-s3" class="bn-vh">
+<input type="radio" name="bn-step" id="bn-s4" class="bn-vh">
+<input type="checkbox" id="bn-tamper" class="bn-vh">
+
+<div class="bn-tabs">
+<label for="bn-s1">1 依頼</label>
+<label for="bn-s2">2 覚える</label>
+<label for="bn-s3">3 署名</label>
+<label for="bn-s4">4 検証</label>
+</div>
+
+<label for="bn-tamper" class="bn-sw"><span class="bn-box"></span>郵便受けが途中で 1 字書き換えたら？</label>
+
+<div class="bn-map">
+<div class="bn-node bn-ai"><b>AI とフック</b><small>AI と同じユーザー</small></div>
+<div class="bn-ar bn-a1"><span>→</span><small>壁</small></div>
+<div class="bn-node bn-gd"><b>番人</b><small>専用ユーザー・AI から読めない</small><em class="bn-ng">✕ 断る</em><em class="bn-ok">○ 自分で実行</em></div>
+<div class="bn-ar bn-a2"><span class="bn-h">⇄</span><span class="bn-v">⇅</span></div>
+<div class="bn-node bn-sv"><b>郵便受け</b><small>サーバー・運ぶだけ</small><em class="bn-bad">1 字書き換え</em></div>
+<div class="bn-ar bn-a3"><span class="bn-h">⇄</span><span class="bn-v">⇄</span></div>
+<div class="bn-node bn-ph"><b>iPhone</b><small>Face ID で署名</small></div>
+</div>
+
+<div class="bn-say">
+<p class="bn-hint"><span class="bn-route">書き換えは手順 3 で起きます</span>「3 署名」か「4 検証」を押すと、書き換えた時の流れが見られます。</p>
+<p class="bn-p1"><span class="bn-route">AI とフック → 番人</span>AI が対象の命令を出すと、フックがそれを捕まえて番人に依頼を出す。フックは頼むだけで、通すかどうかは決めない。</p>
+<p class="bn-p2"><span class="bn-route">番人の中</span>番人が「iPhone に見せる文」と「署名してもらうバイト列」を作って、自分の DB に覚える。AI のユーザーからは読めない場所。</p>
+<p class="bn-p3"><span class="bn-route">郵便受け → iPhone</span>郵便受けが運ぶ。iPhone は届いた項目から<strong>同じバイト列を自分で組み直し</strong>、画面に出した文の指紋ごと Face ID で署名する。</p>
+<p class="bn-p3t"><span class="bn-route">郵便受け → iPhone（書き換えあり）</span>郵便受けが文を 1 字変えて運んだ。iPhone は届いた物で組み直すので、できたバイト列は<strong>番人が覚えた物ともう違う</strong>。</p>
+<p class="bn-p4"><span class="bn-route">iPhone → 郵便受け → 番人</span>署名が戻ると、番人は覚えておいたバイト列と照らして検証する。通った時だけ<strong>番人が自分で実行</strong>する。</p>
+<p class="bn-p4t"><span class="bn-route">iPhone → 郵便受け → 番人（書き換えあり）</span>照らすと食い違うので、番人は<strong>断る</strong>。郵便受けは運べても、通すかどうかは決められない。</p>
+</div>
+</div>
+<style>
+.bn{--bg:#f4f8fb;--card:#ffffff;--ink:#0b1f3a;--sub:#4a5d75;--line:#c7d4e2;--ac:#0a7fa0;--acbg:#dcf2f8;--ng:#b3261e;--ngbg:#fdeceb;
+  background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:15px;line-height:1.6;padding:14px;border-radius:10px;border:1px solid var(--line);box-sizing:border-box}
+[data-theme="dark"] .bn{--bg:#0f1c2e;--card:#16263c;--ink:#e8f1f8;--sub:#a9bccf;--line:#2c4260;--ac:#4fd1e8;--acbg:#123a4d;--ng:#ff8a80;--ngbg:#3d1f24}
+.bn *{box-sizing:border-box}
+.bn-vh{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.bn-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bn-tabs label{display:block;text-align:center;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px;color:var(--sub)}
+#bn-s1:checked~.bn-tabs label[for=bn-s1],#bn-s2:checked~.bn-tabs label[for=bn-s2],
+#bn-s3:checked~.bn-tabs label[for=bn-s3],#bn-s4:checked~.bn-tabs label[for=bn-s4]{border:2px solid var(--ac);color:var(--ink);font-weight:700;background:var(--acbg)}
+#bn-s1:focus-visible~.bn-tabs label[for=bn-s1],#bn-s2:focus-visible~.bn-tabs label[for=bn-s2],
+#bn-s3:focus-visible~.bn-tabs label[for=bn-s3],#bn-s4:focus-visible~.bn-tabs label[for=bn-s4],
+#bn-tamper:focus-visible~.bn-sw{outline:3px solid var(--ac);outline-offset:2px}
+.bn-sw{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;color:var(--sub);cursor:pointer}
+.bn-box{width:18px;height:18px;border:2px solid var(--sub);border-radius:4px;flex:none;display:grid;place-items:center;font-size:13px;line-height:1}
+#bn-tamper:checked~.bn-sw{color:var(--ng);font-weight:700}
+#bn-tamper:checked~.bn-sw .bn-box{border-color:var(--ng)}
+#bn-tamper:checked~.bn-sw .bn-box::after{content:"✓"}
+.bn-map{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"ai a1 gd a2 sv a3 ph";gap:6px;margin-top:12px;align-items:stretch}
+.bn-ai{grid-area:ai}.bn-gd{grid-area:gd}.bn-sv{grid-area:sv}.bn-ph{grid-area:ph}.bn-a1{grid-area:a1}.bn-a2{grid-area:a2}.bn-a3{grid-area:a3}
+.bn-node{background:var(--bg);color:var(--sub);border:1px dashed var(--line);border-radius:10px;padding:10px 8px;min-height:84px}
+.bn-node b{display:block;font-size:14px}
+.bn-node small{display:block;font-size:12px;color:var(--sub)}
+.bn-node em{display:none;font-style:normal;font-size:13px;font-weight:700;margin-top:4px}
+.bn-gd{border:2px solid var(--line)}
+.bn-gd b{font-size:16px}
+.bn-ar{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--sub);font-size:18px;line-height:1}
+.bn-ar small{font-size:12px;writing-mode:vertical-rl;margin-top:4px;line-height:1.2}
+.bn-a1{border-left:2px dashed var(--sub);padding-left:4px}
+.bn-v{display:none}
+#bn-s1:checked~.bn-map .bn-ai,#bn-s1:checked~.bn-map .bn-gd,
+#bn-s2:checked~.bn-map .bn-gd,
+#bn-s3:checked~.bn-map .bn-sv,#bn-s3:checked~.bn-map .bn-ph,
+#bn-s4:checked~.bn-map .bn-ph,#bn-s4:checked~.bn-map .bn-sv,#bn-s4:checked~.bn-map .bn-gd{color:var(--ink);border:2px solid var(--ac);background:var(--acbg)}
+#bn-s1:checked~.bn-map .bn-a1,#bn-s3:checked~.bn-map .bn-a2,#bn-s3:checked~.bn-map .bn-a3,#bn-s4:checked~.bn-map .bn-a2,#bn-s4:checked~.bn-map .bn-a3{color:var(--ac);font-weight:700}
+#bn-s4:checked~.bn-map .bn-ok{display:block;color:var(--ac)}
+#bn-s3:checked~#bn-tamper:checked~.bn-map .bn-bad,#bn-s4:checked~#bn-tamper:checked~.bn-map .bn-bad{display:block;color:var(--ng)}
+#bn-s3:checked~#bn-tamper:checked~.bn-map .bn-sv,#bn-s4:checked~#bn-tamper:checked~.bn-map .bn-sv{border:2px dashed var(--ng)}
+#bn-s4:checked~#bn-tamper:checked~.bn-map .bn-ok{display:none}
+#bn-s4:checked~#bn-tamper:checked~.bn-map .bn-ng{display:block;color:var(--ng)}
+#bn-s4:checked~#bn-tamper:checked~.bn-map .bn-gd{border:2px solid var(--ng);background:var(--ngbg)}
+.bn-say{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:96px}
+.bn-say p{display:none;margin:0}
+#bn-s1:checked~#bn-tamper:checked~.bn-say .bn-hint,#bn-s2:checked~#bn-tamper:checked~.bn-say .bn-hint{display:block;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.bn-route{display:block;font-size:13px;font-weight:700;color:var(--ac);margin-bottom:2px}
+#bn-s1:checked~.bn-say .bn-p1,#bn-s2:checked~.bn-say .bn-p2,
+#bn-s3:checked~.bn-say .bn-p3,#bn-s4:checked~.bn-say .bn-p4{display:block}
+#bn-s3:checked~#bn-tamper:checked~.bn-say .bn-p3,#bn-s4:checked~#bn-tamper:checked~.bn-say .bn-p4{display:none}
+#bn-s3:checked~#bn-tamper:checked~.bn-say .bn-p3t,#bn-s4:checked~#bn-tamper:checked~.bn-say .bn-p4t{display:block}
+#bn-tamper:checked~.bn-say .bn-p3t .bn-route,#bn-tamper:checked~.bn-say .bn-p4t .bn-route{color:var(--ng)}
+@media (max-width:640px){
+  .bn{padding:10px;font-size:14px}
+  .bn-map{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"ai a1 gd" ". . a2" "ph a3 sv";gap:4px 6px}
+  .bn-node{min-height:64px}
+  .bn-a2{flex-direction:row;padding:0}
+  .bn-a2 .bn-h{display:none}.bn-a2 .bn-v{display:inline}
+  .bn-a2{justify-self:center}
+  .bn-a1{padding-left:2px}
+  .bn-tabs label{font-size:13px;padding:8px 2px}
+}
+</style>
+```
 
 1. エージェントが対象の命令を出す → フックが番人に依頼を出す
 2. 番人が「iPhone に見せる文」と「署名してもらうバイト列」を作って、自分の DB に覚える
@@ -226,11 +327,89 @@ iPhone の鍵を「信じる鍵」に入れる登録は、遠隔の口（サー�
 結果を分けて書きます。
 
 - **署名の検証そのものを破る道**（署名なしで実行させる・署名を使い回す・見せた文と違う物を実行させる）は、見た範囲では見つかりませんでした
-- **鍵の登録**は、2 回目の検証で破られました（下の表の 1 行目）。番人の中へ移した後は、見つかっていません
+- **鍵の登録**は、2 回目の検証で破られました（下の「登録」の 1 件）。番人の中へ移した後は、見つかっていません
 - **受け取り証**は、別の対象に流用できる・2 回使える、という指摘が出て直しました
 - 残りは、主に**止める時と失敗した時**の穴でした
 
-![別の AI が見つけた穴と原因と直し方の一覧：登録の記録の偽造、鍵を外した直後のすり抜け、非常停止の失敗を ok と表示、記録を書けなくても通したと返す、時計を戻すと期限切れの署名が通る、受け取り証の流用、受け取り証が 2 回使える](/images/faceid-guardian/cards/t6_findings.png)
+見つかった穴は 7 件です。種類ごとの数を押すとその穴だけ残り、各行を押すと原因と直し方が開きます。
+
+```html-embed
+<div class="fd">
+<input type="radio" name="fd-k" id="fd-all" class="fd-vh" checked>
+<input type="radio" name="fd-k" id="fd-reg" class="fd-vh">
+<input type="radio" name="fd-k" id="fd-rc" class="fd-vh">
+<input type="radio" name="fd-k" id="fd-stop" class="fd-vh">
+
+<p class="fd-lead">7 件中 4 件が、止める・失敗する時の穴でした</p>
+<div class="fd-tally">
+<div class="fd-t fd-zero"><b>0</b><span>署名の検証（見た範囲）<em class="fd-s">検証</em></span></div>
+<label for="fd-reg" class="fd-t"><b>1</b><span>鍵の登録<em class="fd-s">登録</em></span></label>
+<label for="fd-rc" class="fd-t"><b>2</b><span>受け取り証<em class="fd-s">証</em></span></label>
+<label for="fd-stop" class="fd-t fd-main"><b>4</b><span>止める・失敗する時<em class="fd-s">止・失敗</em></span></label>
+</div>
+<p class="fd-hint">数字で絞り込み、行を押すと原因と直し。<label for="fd-all" class="fd-reset">全部に戻す</label></p>
+
+<div class="fd-list">
+<details name="fd-d" class="fd-reg"><summary><i>登録</i>登録の記録を偽造して、勝手な鍵を信じさせる</summary><dl><dt>原因</dt><dd>台帳がエージェントと同じユーザーの持ち物だった</dd><dt>直し</dt><dd>登録と記録を番人の中へ移した</dd></dl></details>
+<details name="fd-d" class="fd-stop"><summary><i>止・失敗</i>鍵を外した直後に 1 件すり抜け得る</summary><dl><dt>原因</dt><dd>実行が順番待ちをしていなかった</dd><dt>直し</dt><dd>錠を握ったまま確かめ直す</dd></dl></details>
+<details name="fd-d" class="fd-stop"><summary><i>止・失敗</i>非常停止に失敗しても ok と表示</summary><dl><dt>原因</dt><dd>結果を見ていなかった</dd><dt>直し</dt><dd>書けたのを読み直す</dd></dl></details>
+<details name="fd-d" class="fd-stop"><summary><i>止・失敗</i>記録を書けなくても「通した」と返す</summary><dl><dt>原因</dt><dd>COMMIT の失敗を捨てていた</dd><dt>直し</dt><dd>作った物を消して断る</dd></dl></details>
+<details name="fd-d" class="fd-stop"><summary><i>止・失敗</i>時計を戻すと期限切れの署名が通る</summary><dl><dt>原因</dt><dd>壁時計しか見ていなかった</dd><dt>直し</dt><dd>起動の印と経過時間も見る</dd></dl></details>
+<details name="fd-d" class="fd-rc"><summary><i>受け取り証</i>受け取り証を別の対象に流用できる</summary><dl><dt>原因</dt><dd>対象名に結び付いていなかった</dd><dt>直し</dt><dd>対象名と文の指紋を照らす</dd></dl></details>
+<details name="fd-d" class="fd-rc"><summary><i>受け取り証</i>受け取り証が 2 回使える</summary><dl><dt>原因</dt><dd>defer と返り値の勘違い（下の節）</dd><dt>直し</dt><dd>COMMIT の結果を返す</dd></dl></details>
+</div>
+</div>
+<style>
+.fd{--bg:#f4f8fb;--card:#ffffff;--ink:#0b1f3a;--sub:#4a5d75;--line:#c7d4e2;--ac:#0a7fa0;--acbg:#dcf2f8;
+  background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:15px;line-height:1.5;padding:14px;border-radius:10px;border:1px solid var(--line);box-sizing:border-box}
+[data-theme="dark"] .fd{--bg:#0f1c2e;--card:#16263c;--ink:#e8f1f8;--sub:#a9bccf;--line:#2c4260;--ac:#4fd1e8;--acbg:#123a4d}
+.fd *{box-sizing:border-box}
+.fd-vh{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.fd-tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fd-t{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.fd-t b{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.fd-t span{font-size:12px;color:var(--sub);line-height:1.35}
+.fd-s{display:none;font-style:normal}
+.fd-zero{cursor:default;border-style:dashed;background:transparent}
+.fd-main{border:2px solid var(--ac)}
+.fd-main b{color:var(--ac)}
+.fd-lead{margin:0 0 8px;font-size:14px;font-weight:700}
+.fd-t:not(.fd-zero) b::after{content:" ▸";font-size:14px;color:var(--sub)}
+.fd-t:not(.fd-zero):hover{border-color:var(--ac)}
+#fd-all:focus-visible~.fd-tally{outline:3px solid var(--ac);outline-offset:2px;border-radius:8px}
+#fd-reg:checked~.fd-tally label[for=fd-reg],#fd-rc:checked~.fd-tally label[for=fd-rc],#fd-stop:checked~.fd-tally label[for=fd-stop]{border:2px solid var(--ac);background:var(--acbg)}
+#fd-reg:focus-visible~.fd-tally label[for=fd-reg],#fd-rc:focus-visible~.fd-tally label[for=fd-rc],#fd-stop:focus-visible~.fd-tally label[for=fd-stop],#fd-all:focus-visible~.fd-hint .fd-reset{outline:3px solid var(--ac);outline-offset:2px}
+.fd-hint{margin:6px 0 4px;font-size:12px;color:var(--sub)}
+.fd-reset{display:none;color:var(--ac);font-weight:700;cursor:pointer;text-decoration:underline}
+#fd-reg:checked~.fd-hint .fd-reset,#fd-rc:checked~.fd-hint .fd-reset,#fd-stop:checked~.fd-hint .fd-reset{display:inline}
+.fd-list details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:3px}
+.fd-list summary{cursor:pointer;padding:7px 10px;font-size:14px;list-style:none;display:flex;gap:8px;align-items:baseline}
+.fd-list summary::-webkit-details-marker{display:none}
+.fd-list summary::after{content:"＋";margin-left:auto;color:var(--sub);flex:none}
+.fd-list details[open] summary::after{content:"－"}
+.fd-list summary:focus-visible{outline:3px solid var(--ac);outline-offset:-3px;border-radius:8px}
+.fd-list i{font-style:normal;flex:none;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 5px;min-width:6.2em;text-align:center}
+.fd-list details[open]{border:2px solid var(--ac)}
+.fd-list dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0;padding:0 10px 8px 10px;font-size:14px}
+.fd-list dt{color:var(--sub);font-size:12px;padding-top:2px}
+.fd-list dd{margin:0}
+#fd-reg:checked~.fd-list details:not(.fd-reg),#fd-rc:checked~.fd-list details:not(.fd-rc),#fd-stop:checked~.fd-list details:not(.fd-stop){display:none}
+@media (max-width:640px){
+  .fd{padding:10px;font-size:14px}
+  .fd-tally{gap:4px}
+  .fd-t{padding:4px 4px;align-items:center;text-align:center}
+  .fd-t b{font-size:20px}
+  .fd-t span{font-size:0}
+  .fd-t .fd-s{display:inline;font-size:12px}
+  .fd-list i{display:none}
+  .fd-list summary{font-size:13px;padding:5px 8px;gap:6px}
+  .fd-list details{margin-top:3px}
+  .fd-lead{font-size:13px;margin-bottom:6px}
+  .fd-list i{min-width:5.4em;padding:0 3px}
+}
+</style>
+```
 
 ### 自分で入れた不具合：Swift の defer と返り値
 

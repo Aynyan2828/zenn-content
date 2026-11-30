@@ -18,3 +18,8 @@
 
 - `zenn-cli` を ^0.5.4 → ^0.5.17（`package.json`・`package-lock.json`）。`html-embed` を本物のプレビューで確かめるため
 - 番人の記事の html-embed 版（下書き）を一時記事でプレビューし、radio・checkbox・details が iframe（embed.zenn.studio）の中で効くことを確かめた。一時記事は消した
+
+## 2026-11-30 — faceid-guardian-ai-approval：5 章の流れ図と 6 章の穴 7 件を html-embed に（品質保証部検品済み・マスター OK）
+
+- `articles/faceid-guardian-ai-approval.md`：5 章の `d_flow.png` と 6 章の `t6_findings.png` を、押して追える html-embed に差し替え。6 章本文の「（下の表の 1 行目）」→「（下の「登録」の 1 件）」。画像ファイルは残した
+- `npx zenn preview` で 2 つの埋め込みが iframe（embed.zenn.studio）で出るのを確かめた。公開の push はマスターが y
